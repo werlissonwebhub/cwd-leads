@@ -247,3 +247,7 @@ Mostra só um resumo: quantos encontrou, quantos estão sem site e quantos só t
 | `limite de 30 consultas por dia atingido` | Volte amanhã ou aumente `LIMITE_DIARIO`. |
 | `No module named 'fastapi'` | Rode `.venv\Scripts\python -m pip install -r requirements.txt`. |
 | `A porta 8000 já está em uso` | O CWD Leads já está aberto em outra janela. |
+
+## Licença
+
+Você pode instalar e usar no seu trabalho. Não pode revender nem usar o nome da CWD. As regras completas estão em [LICENCA.md](LICENCA.md).
