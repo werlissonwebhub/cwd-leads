@@ -246,6 +246,22 @@ def fazer_busca(pedido: PedidoDeBusca):
     }
 
 
+# ---------- Banco acordado ----------
+
+@app.get("/api/manter-banco")
+def manter_banco():
+    """A Vercel chama uma vez por dia (crons em vercel.json).
+
+    O Upstash grátis arquiva o banco que fica semanas sem uso. Uma leitura por dia
+    evita isso. Não pede login porque não mostra nem altera nada.
+    """
+    try:
+        armazenamento.obter().ler_uso("teste", "teste")
+    except armazenamento.ErroArmazenamento:
+        raise erro(503, "o banco de dados não respondeu.")
+    return {"ok": True}
+
+
 # ---------- Contatos ----------
 
 def com_erros_de_contato(funcao, *argumentos):

@@ -73,7 +73,7 @@ class Redis:
         except requests.ConnectionError:
             raise ErroArmazenamento(
                 f"erro ao conectar: não foi possível alcançar o endereço em {self.nome_url}. "
-                "Confira se é a URL REST do banco no Upstash."
+                "O banco grátis pode ter sido arquivado por falta de uso: veja Storage na Vercel."
             )
         except requests.RequestException as falha:
             raise ErroArmazenamento(

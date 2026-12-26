@@ -127,7 +127,7 @@ Ao abrir o site agora, ele avisa que o **Upstash Redis não está conectado**. I
 3. Conecte ao projeto `cwd-leads`. A Vercel cria sozinha as variáveis `UPSTASH_REDIS_REST_URL` e `UPSTASH_REDIS_REST_TOKEN`. Nomes antigos, `KV_REST_API_URL` e `KV_REST_API_TOKEN`, também funcionam.
 4. Vá em **Deployments** → no último deploy, **⋯ → Redeploy**. Mudanças em variáveis só valem num deploy novo.
 
-O plano grátis do Upstash tem 500 mil comandos por mês; cada busca usa poucos.
+O plano grátis do Upstash tem 500 mil comandos por mês; cada busca usa poucos. Banco sem uso por semanas é arquivado; por isso a Vercel faz uma leitura por dia (`crons` em `vercel.json`).
 
 ### C6. Conferir se está seguro (2 minutos)
 Abra o endereço da Vercel (ex.: `https://cwd-leads.vercel.app`) numa **janela anônima**:
@@ -240,7 +240,7 @@ Mostra só um resumo: quantos encontrou, quantos estão sem site e quantos só t
 | `Variável ausente: X não existe ou está vazia (Y existe)` | Só metade do par está cadastrada. Cadastre a que falta (URL e token andam juntos). |
 | `… precisa começar com https://` | Foi usada a URL `redis://` (KV_URL/REDIS_URL) no lugar da URL REST. Use `KV_REST_API_URL`. |
 | `Erro ao conectar: … recusou o token` | Token errado ou o token "somente leitura". Use `KV_REST_API_TOKEN`. |
-| `Erro ao conectar: não foi possível alcançar o endereço` | A URL REST está errada ou o banco foi apagado no Upstash. |
+| `Erro ao conectar: não foi possível alcançar o endereço` | O banco grátis foi arquivado por falta de uso (a Vercel mostra "Archived due to inactivity" em **Storage**) ou a URL está errada. Desconecte o banco antigo, crie outro (passo C5) e faça Redeploy. Para recuperar os dados, use a cópia em "inactive databases" no Upstash. |
 | `Muitas senhas erradas` | Espere 15 minutos. |
 | `Sua sessão terminou` | Faça login de novo. Acontece depois de 30 dias ou se a senha ou o segredo mudarem. |
 | `erro 403` do Google | Confira se a Places API (New) está ativada, o faturamento ativo e a restrição da chave. |
