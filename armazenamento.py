@@ -1,13 +1,15 @@
 """
 Onde o CWD Leads guarda o que precisa durar entre um acesso e outro:
-o contador de consultas e as tentativas de login erradas.
+o contador de consultas, as tentativas de login erradas e os contatos que você
+registra (contatos.py).
 
 - Na Vercel: Upstash Redis (lá os arquivos não ficam salvos entre acessos).
 - No computador: o contador no arquivo uso_api.json e as tentativas na memória.
   Se as variáveis do Upstash estiverem no .env, o computador também usa o Redis
   (aí o contador do PC e o da Vercel somam juntos).
 
-Só números ficam guardados aqui, nenhum dado do Google.
+Nenhum dado do Google fica guardado aqui, só o place ID. Os contatos são
+digitados por quem usa o sistema.
 """
 
 import json
@@ -20,7 +22,9 @@ import requests
 
 PASTA_PROJETO = Path(__file__).resolve().parent
 ARQUIVO_USO = PASTA_PROJETO / "uso_api.json"
+ARQUIVO_CONTATOS = PASTA_PROJETO / "contatos.json"  # no .gitignore: são dados de pessoas
 PREFIXO = "cwd:"
+CHAVE_CONTATOS = f"{PREFIXO}contatos"  # hash: id -> contato em JSON
 
 # Pares (URL, token) aceitos, na ordem de preferência. A integração do Upstash na
 # Vercel cria os nomes KV_*; quem cria o banco direto no site do Upstash recebe UPSTASH_*.
@@ -126,6 +130,20 @@ class ArmazenamentoRedis:
     def limpar_falhas(self, chave):
         self.redis.executar(["DEL", f"{PREFIXO}login:{chave}"])
 
+    def ler_contatos(self):
+        valores = self.redis.executar(["HVALS", CHAVE_CONTATOS])[0] or []
+        return [json.loads(valor) for valor in valores]
+
+    def ler_contato(self, identificador):
+        valor = self.redis.executar(["HGET", CHAVE_CONTATOS, identificador])[0]
+        return json.loads(valor) if valor else None
+
+    def salvar_contato(self, contato):
+        self.redis.executar(["HSET", CHAVE_CONTATOS, contato["id"], json.dumps(contato, ensure_ascii=False)])
+
+    def apagar_contato(self, identificador):
+        self.redis.executar(["HDEL", CHAVE_CONTATOS, identificador])
+
 
 class ArmazenamentoLocal:
     """Contador no arquivo uso_api.json e tentativas de login na memória."""
@@ -170,6 +188,40 @@ class ArmazenamentoLocal:
     def limpar_falhas(self, chave):
         with self._trava:
             self._falhas.pop(chave, None)
+
+    def _abrir_contatos(self):
+        try:
+            return json.loads(ARQUIVO_CONTATOS.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            return {}
+        except ValueError:
+            # Nunca recomeça do zero por cima de um arquivo com defeito.
+            raise ErroArmazenamento("o arquivo contatos.json está com defeito. Guarde uma cópia antes de mexer nele.")
+
+    def _gravar_contatos(self, contatos):
+        temporario = ARQUIVO_CONTATOS.with_suffix(".tmp")
+        temporario.write_text(json.dumps(contatos, ensure_ascii=False, indent=1), encoding="utf-8")
+        temporario.replace(ARQUIVO_CONTATOS)  # troca de uma vez: queda de energia não corrompe
+
+    def ler_contatos(self):
+        with self._trava:
+            return list(self._abrir_contatos().values())
+
+    def ler_contato(self, identificador):
+        with self._trava:
+            return self._abrir_contatos().get(identificador)
+
+    def salvar_contato(self, contato):
+        with self._trava:
+            contatos = self._abrir_contatos()
+            contatos[contato["id"]] = contato
+            self._gravar_contatos(contatos)
+
+    def apagar_contato(self, identificador):
+        with self._trava:
+            contatos = self._abrir_contatos()
+            if contatos.pop(identificador, None):
+                self._gravar_contatos(contatos)
 
 
 _local = ArmazenamentoLocal()

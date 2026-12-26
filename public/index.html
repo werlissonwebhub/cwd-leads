@@ -19,8 +19,7 @@
   <!-- Tela de login -->
   <main class="login" id="tela-login" hidden>
     <form class="login-cartao" id="form-login">
-      <img src="/cwd-logo.png" alt="" class="login-logo" width="64" height="64">
-      <h1 class="login-titulo"><strong>CWD</strong> Leads</h1>
+      <h1 class="login-titulo"><img src="/cwd-logo.svg" alt="CWD" class="login-logo" width="168" height="26"> Leads</h1>
       <p class="login-texto">Digite a senha de acesso.</p>
       <label class="campo">
         <span class="campo-rotulo">Senha</span>
@@ -36,14 +35,18 @@
     <header class="topo">
       <div class="topo-conteudo">
         <div class="marca">
-          <img src="/cwd-logo.png" alt="" class="marca-logo" width="34" height="34">
-          <span class="marca-nome"><strong>CWD</strong> Leads</span>
+          <img src="/cwd-logo.svg" alt="CWD" class="marca-logo" width="96" height="15">
+          <span class="marca-nome">Leads</span>
         </div>
         <div class="uso" id="uso" aria-live="polite">
           <span class="uso-texto"><span class="rotulo-longo">Consultas hoje</span><span class="rotulo-curto">Hoje</span> <strong id="uso-hoje">–</strong> de <span id="uso-limite">–</span></span>
           <span class="uso-trilho" aria-hidden="true"><span class="uso-barra" id="uso-barra"></span></span>
         </div>
       </div>
+      <nav class="abas" aria-label="Partes do sistema">
+        <button type="button" class="aba" id="ir-buscar" aria-current="page">Buscar</button>
+        <button type="button" class="aba" id="ir-clientes">Clientes <span class="aba-aviso" id="aviso-chamar" hidden></span></button>
+      </nav>
       <button type="button" class="busca-compacta" id="busca-compacta" hidden>
         <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         <span class="busca-compacta-texto" id="busca-compacta-texto"></span>
@@ -58,7 +61,7 @@
       <button type="button" class="botao-fechar" id="fechar-aviso" aria-label="Fechar aviso">×</button>
     </div>
 
-    <main class="conteudo">
+    <main class="conteudo" id="aba-buscar">
       <form class="busca" id="form-busca" autocomplete="off">
         <label class="campo campo-nicho">
           <span class="campo-rotulo">Nicho</span>
@@ -82,19 +85,20 @@
       <p class="mensagem" id="mensagem" role="alert" hidden></p>
 
       <section class="inicio" id="inicio">
-        <img src="/cwd-logo.png" alt="" class="inicio-logo" width="72" height="72">
+        <img src="/cwd-logo.svg" alt="" class="inicio-logo" width="180" height="28">
         <h1>Encontre quem ainda não tem site</h1>
-        <p>Digite um nicho e uma cidade. Os resultados aparecem com quem não tem site primeiro.</p>
+        <p>Digite um nicho e uma cidade. Quem não tem site cadastrado no Google aparece primeiro.</p>
         <ul class="dicas">
           <li>Cada 20 resultados gastam 1 consulta do seu limite diário.</li>
           <li>Os filtros não gastam consultas.</li>
-          <li>Nada fica guardado: recarregar a página apaga os resultados.</li>
+          <li>“Sem site no Google” precisa de conferência: o site pode estar só no Instagram.</li>
+          <li>A busca some ao recarregar. Quem você registrar fica guardado em Clientes.</li>
         </ul>
       </section>
 
       <section class="filtros" id="filtros" aria-label="Filtros" hidden>
         <div class="chips" role="group" aria-label="Situação do site">
-          <button type="button" class="chip" data-filtro="sem_site" aria-pressed="false">Sem site</button>
+          <button type="button" class="chip" data-filtro="sem_site" aria-pressed="false">Sem site no Google</button>
           <button type="button" class="chip" data-filtro="rede_social" aria-pressed="false">Só rede social</button>
           <button type="button" class="chip chip-mais" id="botao-mais-filtros" aria-expanded="false" aria-controls="filtros-extras">Mais filtros</button>
         </div>
@@ -134,11 +138,75 @@
       </section>
     </main>
 
+    <main class="conteudo" id="aba-clientes" hidden>
+      <div class="clientes-topo">
+        <label class="campo"><span class="campo-rotulo">Período</span>
+          <select id="periodo"><option value="mes">Este mês</option><option value="mes_passado">Mês passado</option><option value="ano">Este ano</option><option value="tudo">Desde o começo</option></select></label>
+        <button type="button" class="botao-principal" id="novo-contato">+ Novo contato</button>
+      </div>
+      <dl class="numeros" id="numeros"></dl>
+      <p class="mensagem" id="mensagem-clientes" role="alert" hidden></p>
+      <label class="campo campo-procurar"><span class="campo-rotulo">Procurar</span>
+        <input id="procurar" type="search" placeholder="nome, telefone, @perfil ou cidade" maxlength="80"></label>
+      <div class="chips chips-status" id="chips-status" role="group" aria-label="Situação do contato"></div>
+      <div class="lista" id="lista-clientes"></div>
+      <p class="planilha"><a class="botao-secundario" id="baixar-planilha" href="/api/planilha" download>Baixar planilha (cópia de segurança)</a></p>
+    </main>
+
     <footer class="rodape" id="rodape" hidden>
       <button type="button" class="botao-texto" id="botao-sair">Sair deste aparelho</button>
     </footer>
   </div>
 
+  <!-- Ficha do contato -->
+  <dialog class="ficha" id="ficha" aria-labelledby="ficha-titulo">
+    <form id="form-ficha" autocomplete="off" novalidate>
+      <header class="ficha-topo">
+        <h2 id="ficha-titulo">Novo contato</h2>
+        <button type="button" class="botao-fechar" id="fechar-ficha" aria-label="Fechar">×</button>
+      </header>
+      <div class="ficha-corpo">
+        <p class="ficha-dica" id="ficha-dica" hidden></p>
+        <div class="ficha-grade">
+          <label class="campo inteiro"><span class="campo-rotulo">Nome *</span><input id="f-nome" maxlength="100"></label>
+          <label class="campo"><span class="campo-rotulo">Telefone / WhatsApp</span><input id="f-telefone" type="tel" maxlength="30" placeholder="(61) 99999-9999"></label>
+          <label class="campo"><span class="campo-rotulo">Instagram</span><input id="f-instagram" maxlength="120" placeholder="@perfil ou link" autocapitalize="none" spellcheck="false"></label>
+          <label class="campo"><span class="campo-rotulo">Nicho</span><input id="f-nicho" maxlength="60" placeholder="psicóloga"></label>
+          <label class="campo"><span class="campo-rotulo">Cidade</span><input id="f-cidade" maxlength="60"></label>
+          <label class="campo"><span class="campo-rotulo">Situação</span><select id="f-status"></select></label>
+          <label class="campo"><span class="campo-rotulo">Por onde abordou</span>
+            <select id="f-canal"><option value="">Não informado</option><option value="instagram">Instagram</option><option value="whatsapp">WhatsApp</option><option value="indicacao">Indicação</option><option value="outro">Outro</option></select></label>
+          <label class="campo"><span class="campo-rotulo">Abordado em</span><input id="f-abordado" type="date"></label>
+          <label class="campo"><span class="campo-rotulo">Chamar de novo em</span><input id="f-proximo" type="date"></label>
+          <label class="campo inteiro"><span class="campo-rotulo">Você conferiu o site?</span>
+            <select id="f-site"><option value="">Ainda não</option><option value="nao_tem">Não tem site</option><option value="fraco">Tem, mas é fraco</option><option value="bom">Já tem site bom</option></select></label>
+          <label class="campo inteiro"><span class="campo-rotulo">Mensagem que você mandou</span><textarea id="f-mensagem" rows="4" maxlength="3000" placeholder="Cole aqui, para lembrar depois"></textarea></label>
+          <label class="campo inteiro"><span class="campo-rotulo">Anotações</span><textarea id="f-anotacoes" rows="3" maxlength="3000"></textarea></label>
+        </div>
+        <fieldset class="dinheiro">
+          <legend>Dinheiro</legend>
+          <label class="campo"><span class="campo-rotulo">Valor fechado (R$)</span><input id="f-valor" inputmode="decimal" placeholder="0,00" maxlength="14"></label>
+          <p class="dinheiro-saldo" id="saldo"></p>
+          <ul class="pagamentos" id="pagamentos"></ul>
+          <div class="novo-pagamento">
+            <label class="campo"><span class="campo-rotulo">Recebi (R$)</span><input id="p-valor" inputmode="decimal" placeholder="0,00" maxlength="14"></label>
+            <label class="campo"><span class="campo-rotulo">Em</span><input id="p-data" type="date"></label>
+            <label class="campo inteiro"><span class="campo-rotulo">Referente a</span><input id="p-descricao" maxlength="80" placeholder="entrada, mensalidade de janeiro…"></label>
+            <button type="button" class="botao-secundario inteiro" id="somar-pagamento">Adicionar pagamento</button>
+          </div>
+        </fieldset>
+        <section id="bloco-historico"><h3>Histórico</h3><ol class="historico" id="historico"></ol></section>
+      </div>
+      <footer class="ficha-rodape">
+        <p class="mensagem" id="mensagem-ficha" role="alert" hidden></p>
+        <button type="button" class="botao-secundario" id="mesmo-assim" hidden>Registrar mesmo assim</button>
+        <button type="button" class="botao-texto perigo" id="apagar-contato">Apagar</button>
+        <button type="submit" class="botao-principal" id="salvar-ficha">Salvar</button>
+      </footer>
+    </form>
+  </dialog>
+
   <script src="/app.js"></script>
+  <script src="/clientes.js"></script>
 </body>
 </html>

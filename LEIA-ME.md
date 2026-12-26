@@ -1,6 +1,8 @@
-# CWD Leads: prospecção de clientes pelo Google Maps
+# CWD Leads: prospecção e controle de clientes
 
 Você digita um nicho e uma cidade (ex.: "psicólogo" + "Taguatinga, DF"), e o **CWD Leads** mostra os estabelecimentos em cards. Quem **não tem site** ou **só tem rede social** aparece primeiro, com botões para WhatsApp, Instagram, site e Google Maps.
+
+Na aba **Clientes**, você registra quem abordou, quem respondeu, quem está em espera, quem fechou e quanto entrou.
 
 Funciona de dois jeitos:
 - **No seu computador** (Parte B).
@@ -64,6 +66,7 @@ O `.gitignore` já impede que estes itens subam:
 - `.venv/`;
 - `resultados/`;
 - `uso_api.json`;
+- `contatos.json` e planilhas `.csv`, com os dados dos seus contatos;
 - `.vercel/`.
 
 Para conferir, rode na pasta do projeto:
@@ -155,7 +158,7 @@ Pelos termos da Vercel, o plano Hobby é para **uso pessoal e não comercial**. 
 
 - **Busca:** nicho, cidade e quantos resultados (20, 40 ou 60). No celular, depois de buscar, o formulário vira uma barra no topo; toque nela para uma nova busca.
 - **Etiquetas:**
-  - **Sem site:** o lugar não tem link, ou tem um site antigo `business.site` do Google, que foi desativado.
+  - **Sem site no Google:** o lugar não tem link, ou tem um site antigo `business.site` do Google, que foi desativado.
   - **Só rede social:** o link é de Instagram, Facebook, Linktree, Taplink, linkme.bio, bio.site, Beacons ou WhatsApp.
   - **Tem site:** qualquer outro link.
 - **Botões:**
@@ -170,7 +173,21 @@ Pelos termos da Vercel, o plano Hobby é para **uso pessoal e não comercial**. 
   - "Sem site" e "Só rede social" podem ser marcados juntos.
   - Em **Mais filtros** ficam nota mínima, avaliações mínimas e ordenação.
   - Os filtros **não gastam consultas**.
-- **Nada fica guardado:** recarregar a página apaga os resultados. Isso segue a política do Google.
+- **A busca não fica guardada:** recarregar a página apaga os resultados. Isso segue a política do Google. Confira sempre no Instagram: muita gente tem site e não cadastra no Google.
+
+### Aba Clientes
+- **Registrar:** toque em **+ Novo contato** ou em **Registrar** num resultado da busca. Nome e telefone são digitados por você: a política do Google não permite guardar os dados do resultado (só o place ID).
+- **Situação:** A abordar, Em espera, Respondeu, Prévia enviada, Fechou, Sem interesse ou Não respondeu. Dá para trocar direto no card.
+- **Chamar hoje:** em "Em espera" e "Prévia enviada", o sistema marca o próximo contato para 2 dias depois. Você pode escolher outra data.
+- **Sem repetir:** telefone ou Instagram já registrado gera um aviso.
+- **Números do período:**
+  - *Faturamento* soma os pagamentos recebidos no período.
+  - *A receber* é o valor fechado menos o que já entrou, só de quem está em Fechou.
+  - *Responderam* conta, entre os abordados no período, quem respondeu alguma vez.
+- **Mensalidade:** registre cada mês como um pagamento.
+- **Cópia de segurança:** use **Baixar planilha** de vez em quando. O arquivo tem dados de pessoas: guarde só com você.
+- **Pedido para apagar:** se alguém pedir, abra a ficha e toque em **Apagar** (LGPD).
+- **Onde fica guardado:** na Vercel, no Upstash Redis; no computador, em `contatos.json`. São separados, a não ser que o Redis esteja no `.env` do computador.
 
 ### Pelo terminal (opcional)
 ```powershell
@@ -187,7 +204,7 @@ Mostra só um resumo: quantos encontrou, quantos estão sem site e quantos só t
   - Cookie `HttpOnly`, que o JavaScript não lê; `Secure`, que só trafega em HTTPS; e `SameSite=Lax`.
   - Vale por 30 dias e é assinado com `SEGREDO_SESSAO`.
   - Trocar a senha ou o segredo desconecta todos os aparelhos.
-- **Rotas protegidas:** sem login, `/api/buscar` e `/api/uso` respondem 401, e o Google nem é chamado.
+- **Rotas protegidas:** sem login, a busca, o contador, os contatos e a planilha respondem 401, e o Google nem é chamado.
 - **Bloqueio:**
   - **5 senhas erradas do mesmo IP bloqueiam esse IP por 15 minutos.**
   - 20 erros no total, de qualquer IP, bloqueiam novos logins por 15 minutos. Quem já está logado continua usando.
@@ -208,7 +225,7 @@ Mostra só um resumo: quantos encontrou, quantos estão sem site e quantos só t
   - É proibido guardar dados da Places API; a exceção é o **place ID**.
   - O sistema não salva resultados.
   - O service worker do app instalado guarda só a "casca" (tela, estilo, ícones) e nunca as respostas da API.
-  - O Redis guarda só contagens.
+  - O Redis guarda contagens e os contatos que você digita; do Google, só o place ID.
 - Política completa: https://developers.google.com/maps/documentation/places/web-service/policies
 
 ---

@@ -8,11 +8,13 @@ const ICONES = {
   whatsapp: '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
   instagram: '<rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>',
   pesquisa: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+  registrar: '<path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/>',
+  relogio: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
   site: '<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
   mapa: '<polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/>',
 };
 
-const ETIQUETAS = { sem_site: "Sem site", rede_social: "Só rede social", tem_site: "Tem site" };
+const ETIQUETAS = { sem_site: "Sem site no Google", rede_social: "Só rede social", tem_site: "Tem site" };
 
 const $ = (id) => document.getElementById(id);
 const numero = new Intl.NumberFormat("pt-BR");
@@ -58,10 +60,10 @@ function comMaiuscula(texto) {
 
 // ---------- Conversa com o servidor ----------
 
-async function chamarApi(caminho, corpo) {
+async function chamarApi(caminho, corpo, metodo = "POST") {
   const opcoes = { credentials: "same-origin" };
   if (corpo !== undefined) {
-    opcoes.method = "POST";
+    opcoes.method = metodo;
     opcoes.headers = { "Content-Type": "application/json" };
     opcoes.body = JSON.stringify(corpo);
   }
@@ -82,6 +84,7 @@ function mostrarMensagemLogin(texto) {
 function mostrarLogin(aviso = "") {
   limparResultados();
   $("tela-app").hidden = true;
+  esquecerContatos();
   $("tela-login").hidden = false;
   $("senha").value = "";
   mostrarMensagemLogin(aviso);
@@ -93,6 +96,7 @@ function mostrarApp() {
   $("tela-app").hidden = false;
   $("rodape").hidden = !estado.loginNecessario;
   carregarUso();
+  carregarContatos();
   avisarComoInstalar();
 }
 
@@ -193,6 +197,7 @@ async function buscar(evento) {
     }
     estado.resultados = dados.resultados;
     estado.busca = dados.busca;
+    estado.pedido = pedido;
     mostrarUso(dados.uso);
     desenhar();
     recolherBusca(pedido);
@@ -312,7 +317,7 @@ function linhaInfo(nomeIcone, conteudo) {
 
 function criarCard(r) {
   const card = el("article", "card");
-  card.dataset.placeId = r.place_id; // para salvar leads na próxima etapa
+  card.dataset.placeId = r.place_id;
 
   card.append(el("span", `etiqueta etiqueta-${r.situacao_site}`, ETIQUETAS[r.situacao_site]));
   card.append(el("h3", "card-nome", r.nome));
@@ -345,6 +350,7 @@ function criarCard(r) {
   }
   if (r.site) acoes.append(botaoLink(r.site, "Site", "site", "Abrir o site"));
   if (r.maps) acoes.append(botaoLink(r.maps, "Maps", "mapa", "Abrir no Google Maps"));
+  acoes.append(botaoRegistrar(r)); // clientes.js
   card.append(acoes);
 
   return card;
@@ -472,4 +478,5 @@ window.addEventListener("beforeunload", (evento) => {
   if (estado.resultados.length) evento.preventDefault();
 });
 
-iniciar();
+// clientes.js carrega depois deste arquivo: só começa com os dois prontos.
+window.addEventListener("DOMContentLoaded", iniciar);

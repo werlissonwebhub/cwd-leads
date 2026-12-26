@@ -7,6 +7,9 @@
 resultados/
 *.xlsx
 uso_api.json
+contatos.json
+contatos.tmp
+*.csv
 
 # Python
 __pycache__/

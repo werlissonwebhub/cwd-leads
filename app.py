@@ -7,8 +7,8 @@ CWD Leads: servidor web (FastAPI). É o mesmo na Vercel e no seu computador.
   public/ e abre o navegador.
 
 A chave do Google e a senha ficam só no servidor (variáveis de ambiente ou .env).
-Os resultados não são guardados em lugar nenhum: a política da Places API não
-permite guardar os dados (a exceção é o place ID).
+Os resultados da busca não são guardados: a política da Places API não permite
+(a exceção é o place ID). Os contatos que você registra ficam em contatos.py.
 """
 
 import re
@@ -23,6 +23,7 @@ from pydantic import BaseModel, ConfigDict, Field
 import acesso
 import armazenamento
 import buscar_clientes as bc
+import contatos
 
 PASTA_PUBLICA = Path(__file__).resolve().parent / "public"
 
@@ -243,6 +244,48 @@ def fazer_busca(pedido: PedidoDeBusca):
         "resultados": [para_card(linha, pedido.cidade) for linha in bc.ordenar(linhas)],
         "uso": resumo_de_uso(contador),
     }
+
+
+# ---------- Contatos ----------
+
+def com_erros_de_contato(funcao, *argumentos):
+    try:
+        return funcao(*argumentos)
+    except contatos.ErroContato as falha:
+        raise erro(falha.status, falha.mensagem, **falha.extra)
+    except armazenamento.ErroArmazenamento as falha:
+        raise erro(503, str(falha))
+
+
+@app.get("/api/contatos", dependencies=[Depends(exigir_login)])
+def ver_contatos():
+    return {"hoje": contatos.hoje().isoformat(), "contatos": com_erros_de_contato(contatos.listar)}
+
+
+@app.post("/api/contatos", dependencies=[Depends(exigir_login)])
+def criar_contato(pedido: contatos.PedidoDeContato):
+    return com_erros_de_contato(contatos.criar, pedido)
+
+
+@app.put("/api/contatos/{identificador}", dependencies=[Depends(exigir_login)])
+def editar_contato(identificador: str, pedido: contatos.PedidoDeContato):
+    return com_erros_de_contato(contatos.editar, identificador, pedido)
+
+
+@app.delete("/api/contatos/{identificador}", dependencies=[Depends(exigir_login)])
+def apagar_contato(identificador: str):
+    com_erros_de_contato(contatos.apagar, identificador)
+    return {"ok": True}
+
+
+@app.get("/api/planilha", dependencies=[Depends(exigir_login)])
+def baixar_planilha():
+    nome = f"cwd-leads-{contatos.hoje().isoformat()}.csv"
+    return Response(
+        contatos.planilha(com_erros_de_contato(contatos.listar)),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{nome}"'},
+    )
 
 
 @app.get("/", include_in_schema=False)

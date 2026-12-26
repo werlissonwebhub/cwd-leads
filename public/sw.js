@@ -1,15 +1,17 @@
 // Service worker do CWD Leads.
 // Guarda só a "casca" do app (tela, estilo, script e ícones) para abrir rápido
 // e mostrar a tela mesmo sem internet. NUNCA guarda respostas da /api/: a
-// política da Places API não permite guardar os dados do Google.
+// política da Places API não permite guardar os dados do Google, e os contatos
+// são dados de pessoas.
 
-const VERSAO = "cwd-leads-v1";
+const VERSAO = "cwd-leads-v2";
 const CASCA = [
   "/",
   "/estilo.css",
   "/app.js",
+  "/clientes.js",
   "/manifest.webmanifest",
-  "/cwd-logo.png",
+  "/cwd-logo.svg",
   "/favicon.png",
   "/icone-192.png",
   "/google-maps-logo.svg",
